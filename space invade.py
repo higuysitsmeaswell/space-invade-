@@ -72,6 +72,12 @@ def red_movement(keys_pressed, RED):
     if keys_pressed[pygame.K_s] and RED.y + VEL + RED.height < HEIGHT:
         RED.y += VEL
     
+def draw_winner(text):
+    winnertext = WINNERFONT.render(text,1,WHITE)
+    WIN.blit(winnertext,(WIDTH/2 - winnertext.get_width()/2,HEIGHT/2 - winnertext.get_height()/2))
+    pygame.display.update()
+    pygame.time.delay(5000)
+
     
 
 
