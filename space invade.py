@@ -11,8 +11,8 @@ WIN = pygame.display.set_mode((WIDTH,HEIGHT))
 pygame.display.set_caption("Space invaders")
 WHITE = (255,255,255)
 BLACK = (0,0,0)
-RED = (255,0,0)
-YELLOW = (255,255,0)
+RED_COLOR = (255,0,0)
+YELLOW_COLOR = (255,255,0)
 
 Border = pygame.Rect(WIDTH//2 - 5,0,10,HEIGHT)
 HEALTHFONT = pygame.font.SysFont("comicsans",40)
@@ -77,6 +77,81 @@ def draw_winner(text):
     WIN.blit(winnertext,(WIDTH/2 - winnertext.get_width()/2,HEIGHT/2 - winnertext.get_height()/2))
     pygame.display.update()
     pygame.time.delay(5000)
+
+def handle_bullets(RED_BULLETS,YELLOW_BULLETS,YELLOW,RED):
+    for bullet in YELLOW_BULLETS:
+        bullet.x += BULLET_VEL
+        if RED.colliderect(bullet):
+            pygame.event.post(pygame.event.Event(RED_HIT))
+            YELLOW_BULLETS.remove(bullet)
+        elif bullet.x > WIDTH:
+            YELLOW_BULLETS.remove(bullet)
+    
+    for bullet in RED_BULLETS:
+        bullet.x -= BULLET_VEL
+        if YELLOW.colliderect(bullet):
+            pygame.event.post(pygame.event.Event(YELLOW_HIT))
+            RED_BULLETS.remove(bullet)
+        elif bullet.x < 0:
+            RED_BULLETS.remove()
+
+def main():
+    RED = pygame.Rect(700,300,SPACESHIP_WIDTH,SPACESHIP_HEIGHT)
+    YELLOW = pygame.Rect(100,300,SPACESHIP_WIDTH,SPACESHIP_HEIGHT)
+
+    RED_BULLETS = []
+    YELLOW_BULLETS = []
+
+    RED_HEALTH = 10
+    YELLOW_HEALTH = 10
+
+    clock = pygame.time.Clock()
+    run = True
+    while run:
+        clock.tick(FPS)
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                run = False
+                pygame.quit()
+
+            if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_LCTRL and len(YELLOW_BULLETS) < MAX_BULLETS:
+                    bullet = pygame.rect(YELLOW.x + YELLOW.width,YELLOW.y + YELLOW.height//2 - 2, 10,5)
+                    YELLOW_BULLETS.append(bullet)
+                    #BULLET_FIRE_SOUND.play()
+
+                if event.key == pygame.K_RCTRL and len(RED_BULLETS) < MAX_BULLETS:
+                    bullet = pygame.Rect(RED.x,RED.y + RED.height//2 - 2, 10, 5)
+                    RED_BULLETS.append(bullet)
+                    #BULLET_FIRE_SOUND.play
+
+            if event.type == RED_HIT:
+                RED_HEALTH -= 1
+                #BULLET_HIT_SOUND.play()
+
+            if event.type == YELLOW_HIT:
+                YELLOW_HEALTH -= 1
+                #BULLET_HIT_SOUND.play()
+        winner_text = ""
+        if RED_HEALTH <= 0:
+            winner_text = "Yellow Wins"
+        if YELLOW_HEALTH <= 0:
+            winner_text = "Red Wins"
+        if winner_text != "":
+            draw_winner(winner_text) 
+            break
+        keys_pressed = pygame.key.get_pressed()
+        yellow_movement(keys_pressed,YELLOW)
+        red_movement(keys_pressed,RED)
+        handle_bullets(YELLOW_BULLETS,RED_BULLETS,YELLOW,RED)
+        draw_window(RED,YELLOW,RED_BULLETS,YELLOW_BULLETS,RED_HEALTH,YELLOW_HEALTH)
+main()
+if __name__ == "__main__":
+    main()
+
+
+
+
 
     
 
