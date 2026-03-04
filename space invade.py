@@ -42,15 +42,15 @@ def draw_window(RED_HEALTH,YELLOW_HEALTH,RED_BULLETS,YELLOW_BULLETS,RED,YELLOW):
     YELLOW_HEALTH_TEXT = HEALTHFONT.render("Health: "+str(YELLOW_HEALTH),1,WHITE)
 
     WIN.blit(RED_HEALTH_TEXT,(WIDTH-RED_HEALTH_TEXT.get_width()-10,10))
-    WIN.blit(YELLOW_HEALTH_TEXT,(WIDTH-YELLOW_HEALTH_TEXT.get_width()-10,10))
+    WIN.blit(YELLOW_HEALTH_TEXT,(10,10))
 
     WIN.blit(YELLOW_SPACESHIP,(YELLOW.x,YELLOW.y))
     WIN.blit(RED_SPACESHIP,(RED.x,RED.y))
 
     for bullet in RED_BULLETS:
-        pygame.draw.rect(WIN,RED,bullet)
+        pygame.draw.rect(WIN,RED_COLOR,bullet)
     for bullet in YELLOW_BULLETS:
-        pygame.draw.rect(WIN,YELLOW,bullet)
+        pygame.draw.rect(WIN,YELLOW_COLOR,bullet)
 
 def yellow_movement(keys_pressed,YELLOW):
     if keys_pressed[pygame.K_a] and YELLOW.x - VEL > 0:
@@ -63,13 +63,13 @@ def yellow_movement(keys_pressed,YELLOW):
         YELLOW.y += VEL
 
 def red_movement(keys_pressed, RED):
-    if keys_pressed[pygame.K_a] and RED.x - VEL > 0:
+    if keys_pressed[pygame.K_LEFT] and RED.x - VEL > 0:
         RED.x -= VEL
-    if keys_pressed[pygame.K_d] and RED.x + VEL + RED.width < WIDTH:
+    if keys_pressed[pygame.K_RIGHT] and RED.x + VEL + RED.width < WIDTH:
         RED.x += VEL
-    if keys_pressed[pygame.K_w] and RED.y - VEL > 0:
+    if keys_pressed[pygame.K_UP] and RED.y - VEL > 0:
         RED.y -= VEL
-    if keys_pressed[pygame.K_s] and RED.y + VEL + RED.height < HEIGHT:
+    if keys_pressed[pygame.K_DOWN] and RED.y + VEL + RED.height < HEIGHT:
         RED.y += VEL
     
 def draw_winner(text):
@@ -93,7 +93,7 @@ def handle_bullets(RED_BULLETS,YELLOW_BULLETS,YELLOW,RED):
             pygame.event.post(pygame.event.Event(YELLOW_HIT))
             RED_BULLETS.remove(bullet)
         elif bullet.x < 0:
-            RED_BULLETS.remove()
+            RED_BULLETS.remove(bullet)
 
 def main():
     RED = pygame.Rect(700,300,SPACESHIP_WIDTH,SPACESHIP_HEIGHT)
@@ -116,7 +116,7 @@ def main():
 
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_LCTRL and len(YELLOW_BULLETS) < MAX_BULLETS:
-                    bullet = pygame.rect(YELLOW.x + YELLOW.width,YELLOW.y + YELLOW.height//2 - 2, 10,5)
+                    bullet = pygame.Rect(YELLOW.x + YELLOW.width,YELLOW.y + YELLOW.height//2 - 2, 10,5)
                     YELLOW_BULLETS.append(bullet)
                     #BULLET_FIRE_SOUND.play()
 
@@ -143,9 +143,10 @@ def main():
         keys_pressed = pygame.key.get_pressed()
         yellow_movement(keys_pressed,YELLOW)
         red_movement(keys_pressed,RED)
-        handle_bullets(YELLOW_BULLETS,RED_BULLETS,YELLOW,RED)
-        draw_window(RED,YELLOW,RED_BULLETS,YELLOW_BULLETS,RED_HEALTH,YELLOW_HEALTH)
-main()
+        handle_bullets(RED_BULLETS,YELLOW_BULLETS,YELLOW,RED)
+        draw_window(RED_HEALTH,YELLOW_HEALTH,RED_BULLETS,YELLOW_BULLETS,RED,YELLOW)
+        pygame.display.update()
+    main()
 if __name__ == "__main__":
     main()
 
